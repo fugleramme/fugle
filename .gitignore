@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+.pytest_cache/
+.ruff_cache/
+
+# Written by the data build from the frame's plates and data: the processed plates and the
+# JSON the game reads. Rebuilt by `uv run fugle-build`, never committed.
+public/data/
+public/plates/
+public/paper.png
+
+# The data build's downloads and its processed-plate cache
+build/.cache/
+
+# Secrets and wrangler's local state. The deploy's token lives in GitHub, not here.
+.env
+.env.*
+.dev.vars
+.wrangler/
+
+# Logs, and a hero recording that did not finish
+*.log
+*.partial
+
+# Working notes and tickets, local only
+tickets/
+
+# Agent scratch and local harness settings
+.claude/

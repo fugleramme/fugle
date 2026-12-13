@@ -1,0 +1,40 @@
+[project]
+name = "fugle-build"
+version = "0.1.0"
+description = "Builds the game's data and plates from the fugleramme repository"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.5.5",  # for tools/icons.py and the frame's paper.py, which it and the plates step import
+    "openpyxl",
+    "pillow>=13.0.0",
+]
+
+[project.scripts]
+fugle-build = "build.main:main"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+release = ["python-semantic-release>=10,<11"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "build"
+module-root = ""
+
+[tool.ruff]
+line-length = 120  # what the code was written to
+
+[tool.semantic_release]
+allow_zero_version = true  # keeps 0.x until a breaking change
+version_toml = ["pyproject.toml:project.version"]
+version_variables = ["package.json:version"]  # the one "version" key in it
+commit_message = "chore: release v{version}"
+# Nothing is published from here; the build step re-locks, since both lock files record the version.
+build_command = "uv lock && npm install --package-lock-only --ignore-scripts"
+assets = ["uv.lock", "package-lock.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["build/tests"]

@@ -1,0 +1,231 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 5 * * 1'  # Mondays, 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run on main at a time, the next ones queued rather than cancelled: a run there commits,
+# releases and deploys. Every other run has a group of its own.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+  queue: max
+
+# This repository is checked out into fugle/ and the frame beside it into fugleramme/, the
+# layout the README describes.
+defaults:
+  run:
+    working-directory: fugle
+
+jobs:
+  # Pull requests, against the pinned frame commit. Nothing is committed, released or deployed.
+  check:
+    if: github.ref != 'refs/heads/main'
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: fugle
+      - id: frame
+        run: echo "commit=$(cat frame-commit.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: arnegiacomo/fugleramme
+          ref: ${{ steps.frame.outputs.commit }}
+          path: fugleramme
+      # The caches main saved. A plate's cache entry is keyed on its own bytes, the frame's paper code
+      # and build/plates.py, so an older cache only holds entries the build does not need.
+      - uses: actions/cache/restore@v6
+        with:
+          path: fugle/build/.cache/plates
+          key: plates-${{ steps.frame.outputs.commit }}-${{ hashFiles('fugle/build/plates.py') }}
+          restore-keys: plates-
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            fugle/build/.cache/avonet
+            fugle/build/.cache/openfauna
+          key: downloads-${{ hashFiles('fugle/build/names.py', 'fugle/build/species.py') }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: fugle
+      - run: uv sync --locked
+      - run: uv run ruff format --check
+      - run: uv run ruff check
+      - run: uv run fugle-build --frame ../fugleramme
+      - run: uv run pytest -q
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run check
+      - run: npm test -- --run
+      - run: npm run build
+
+  # Moves the frame pin to fugleramme's latest commit on main, builds and checks against it, and
+  # commits the pin and the appended schedule. A failure stops the run before anything is committed.
+  # Only in this repository: a fork's main would release and deploy too.
+  sync:
+    if: github.repository == 'fugleramme/fugle' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: fugle
+          ref: main  # not the commit that started the run, which a queued run has left behind
+          persist-credentials: false  # only the commit step holds the token, not the build or npm
+      # bash as a step shell sets pipefail, so a failed ls-remote fails the step; an empty pin fails it too.
+      - id: frame
+        shell: bash
+        run: |
+          git ls-remote https://github.com/arnegiacomo/fugleramme refs/heads/main | cut -f1 > frame-commit.txt
+          test -s frame-commit.txt
+          echo "commit=$(cat frame-commit.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: arnegiacomo/fugleramme
+          ref: ${{ steps.frame.outputs.commit }}
+          path: fugleramme
+      - id: plates
+        uses: actions/cache/restore@v6
+        with:
+          path: fugle/build/.cache/plates
+          key: plates-${{ steps.frame.outputs.commit }}-${{ hashFiles('fugle/build/plates.py') }}
+          restore-keys: plates-
+      - id: downloads
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            fugle/build/.cache/avonet
+            fugle/build/.cache/openfauna
+          key: downloads-${{ hashFiles('fugle/build/names.py', 'fugle/build/species.py') }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: fugle
+      - run: uv sync --locked
+      - run: uv run ruff format --check
+      - run: uv run ruff check
+      - run: uv run fugle-build --frame ../fugleramme
+      - if: steps.plates.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: fugle/build/.cache/plates
+          key: ${{ steps.plates.outputs.cache-primary-key }}
+      - if: steps.downloads.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            fugle/build/.cache/avonet
+            fugle/build/.cache/openfauna
+          key: ${{ steps.downloads.outputs.cache-primary-key }}
+      - run: uv run pytest -q
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run check
+      - run: npm test -- --run
+      - run: npm run build
+      # Pushed with GITHUB_TOKEN, which starts no workflow run; release and deploy below take it in.
+      # The commit this job tested, pushed or not, is its output.
+      - id: commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add frame-commit.txt schedule
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "chore: sync with fugleramme $(cut -c1-7 frame-commit.txt)"
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" HEAD:main
+          fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # The commit types since the last tag decide the version. python-semantic-release writes it to
+  # package.json, pyproject.toml and both lock files, commits, tags and creates the GitHub
+  # release. Its commit is pushed with GITHUB_TOKEN, which starts no workflow run.
+  release:
+    needs: sync
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.released.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: fugle
+          ref: main
+          fetch-depth: 0  # history back to the last tag
+      # A commit pushed to main during sync was never tested here: it waits for its own run.
+      - env:
+          SYNCED: ${{ needs.sync.outputs.commit }}
+        run: test "$(git rev-parse HEAD)" = "$SYNCED"
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: fugle
+      - uses: actions/setup-node@v7  # the release re-locks package-lock.json
+        with:
+          node-version: 26
+      - run: uv run --locked --only-group release semantic-release version --no-changelog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - id: released
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # After every sync, released or not. The commit the release left, so the footer shows the new
+  # version.
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: fugle
+          ref: ${{ needs.release.outputs.commit }}
+      - id: frame
+        run: echo "commit=$(cat frame-commit.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: arnegiacomo/fugleramme
+          ref: ${{ steps.frame.outputs.commit }}
+          path: fugleramme
+      - uses: actions/cache/restore@v6
+        with:
+          path: fugle/build/.cache/plates
+          key: plates-${{ steps.frame.outputs.commit }}-${{ hashFiles('fugle/build/plates.py') }}
+          restore-keys: plates-
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            fugle/build/.cache/avonet
+            fugle/build/.cache/openfauna
+          key: downloads-${{ hashFiles('fugle/build/names.py', 'fugle/build/species.py') }}
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: fugle
+      - run: uv sync --locked
+      - run: uv run fugle-build --frame ../fugleramme
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run build
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: fugle
+          command: pages deploy dist --project-name=fugle --branch=main

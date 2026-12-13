@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Missing bird, wrong plate or new artwork
+    url: https://github.com/arnegiacomo/fugleramme/issues/new/choose
+    about: The game only reads fugleramme's plates, so they are fixed and added there.

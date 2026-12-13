@@ -1,0 +1,7 @@
+# Cloudflare Pages: https://developers.cloudflare.com/pages/configuration/headers/
+# Everything else keeps Pages' default, revalidated on every load. Named by content hash, these never change.
+/assets/*
+  Cache-Control: public, max-age=31556952, immutable
+
+/plates/*
+  Cache-Control: public, max-age=31556952, immutable

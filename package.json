@@ -1,0 +1,26 @@
+{
+  "name": "fugle",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The daily bird-guessing game based on fugleramme",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "TZ=Europe/Oslo vitest",
+    "check": "tsc --noEmit",
+    "hero": "node tools/hero.mjs"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "puppeteer-core": "^26.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "4.171.0"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4"
+  }
+}
