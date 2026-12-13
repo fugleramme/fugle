@@ -2,7 +2,8 @@ import { cheer, missed } from './cheer'
 import { MAX_GUESSES } from './game'
 import type { Bird, Puzzle } from './types'
 
-const ADDRESS = 'fugle.arnegiacomo.dev'
+// With its scheme, so every chat app makes it a link and draws the preview.
+const ADDRESS = 'https://fugle.arnegiacomo.dev'
 
 export const PUZZLE_NAMES: Record<Puzzle, string> = {
   europe: 'Europe',
