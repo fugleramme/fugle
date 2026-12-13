@@ -1,6 +1,6 @@
 [project]
 name = "fugle-build"
-version = "0.1.1"
+version = "0.1.2"
 description = "Builds the game's data and plates from the fugleramme repository"
 requires-python = ">=3.13"
 dependencies = [
