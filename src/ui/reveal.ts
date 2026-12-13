@@ -25,6 +25,8 @@ export function picture(plate: Plate, src: string, tile: number): HTMLElement {
   Object.assign(img.style, {
     position: 'absolute',
     maxWidth: 'none',
+    // Dragging the image, or opening it from its context menu, would show the whole plate.
+    pointerEvents: 'none',
     left: share(left),
     top: share(top),
     width: share(plate.w),
