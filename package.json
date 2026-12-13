@@ -1,7 +1,7 @@
 {
   "name": "fugle",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The daily bird-guessing game based on fugleramme",
   "license": "MIT",
   "type": "module",
