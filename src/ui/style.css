@@ -155,13 +155,17 @@ button {
 }
 
 .menu-item[aria-current] {
+  background: #e8e2d2;
   font-weight: 600;
 }
 
-.menu-item[aria-current]::after {
-  content: '✓';
+.menu-note {
   margin-left: auto;
   padding-left: 16px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .menu-emoji {
@@ -170,6 +174,35 @@ button {
 
 .stage {
   background: var(--paper);
+}
+
+/* On a phone the keyboard leaves half the screen: while a bird is searched for, the picture gives up room to
+   the list and the guesses-left line steps aside. */
+@media (pointer: coarse) {
+  main .stage {
+    width: 100%;
+    margin: 0 auto;
+    transition: width 0.2s ease;
+  }
+
+  main.searching .stage {
+    width: 46%;
+  }
+
+  main.searching .left {
+    display: none;
+  }
+
+  main.searching .search {
+    margin-top: 8px;
+  }
+
+  /* Room to scroll the picture to the top of the screen, which a page this short would not have. */
+  main.searching::after {
+    content: '';
+    display: block;
+    height: 100vh;
+  }
 }
 
 .left {
@@ -188,14 +221,14 @@ button {
   border-radius: 6px;
 }
 
-/* Above the box, so the on-screen keyboard cannot cover the suggestions. The box, and inside it the list that
+/* Under the box, so the picture stays in view. The box, and inside it the list that
    scrolls, as the menus have. */
 .suggestions {
   position: absolute;
-  bottom: 100%;
+  top: 100%;
   left: 0;
   right: 0;
-  margin: 0 0 4px;
+  margin: 4px 0 0;
   overflow: hidden;
   background: #fff;
   border: 1px solid #888;
@@ -204,8 +237,8 @@ button {
   z-index: 1;
 }
 
-/* About six rows on a phone, so the search box and some of the picture stay in view. Positioned, so the rows'
-   offsetTop, which keeps the highlighted one in view, counts from the list's top. */
+/* Its height is set by the script to the room under the box. Positioned, so the rows' offsetTop, which keeps
+   the highlighted one in view, counts from the list's top. */
 .suggestions-scroll {
   position: relative;
   max-height: 32dvh;
@@ -215,7 +248,7 @@ button {
   overscroll-behavior: contain;
 }
 
-.search:not(:focus-within) .suggestions {
+.search:not(.focused) .suggestions {
   display: none;
 }
 
@@ -677,9 +710,40 @@ button {
   color: var(--muted);
 }
 
+.welcome-lead {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+
+.pick {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.pick select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.welcome-dialog ol {
+  margin: 16px 0;
+  padding-left: 28px;
+}
+
 .help-dialog ol {
   margin-top: 0;
-  padding-left: 20px;
+  padding-left: 28px;
 }
 
 .legend {

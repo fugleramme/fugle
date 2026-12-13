@@ -18,7 +18,7 @@ export function menu(title: string, items: readonly MenuItem[], pick: (value: st
   const scroll = el('div', 'menu-scroll')
   list.append(el('div', 'menu-title', title), scroll)
   for (const item of items) {
-    const option = el('button', 'menu-item', ...item.label)
+    const option = el('button', 'menu-item', ...item.label, el('span', 'menu-note'))
     option.dataset.value = item.value
     option.addEventListener('click', () => {
       if (POPOVER) list.hidePopover()
@@ -44,6 +44,14 @@ export function setCurrent(menu: Menu, value: string, face: string, label: strin
   for (const option of menu.list.querySelectorAll<HTMLElement>('.menu-item')) {
     if (option.dataset.value === value) option.setAttribute('aria-current', 'true')
     else option.removeAttribute('aria-current')
+  }
+}
+
+/** Write a note beside each item, by its value: `notes[value]`, or nothing. */
+export function setNotes(menu: Menu, notes: Readonly<Record<string, string>>): void {
+  for (const option of menu.list.querySelectorAll<HTMLElement>('.menu-item')) {
+    const note = option.querySelector('.menu-note')
+    if (note) note.textContent = notes[option.dataset.value ?? ''] ?? ''
   }
 }
 

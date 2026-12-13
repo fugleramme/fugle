@@ -14,8 +14,8 @@ import { creditsDialog, FRAME } from './credits'
 import { el, link, newTab } from './dom'
 import { countdownText, endScreen, otherPuzzles, type Shares, type Stats } from './end'
 import { picture, reveal } from './reveal'
-import { helpDialog } from './help'
-import { iconButton, menu, setCurrent } from './menu'
+import { helpDialog, welcomeDialog } from './help'
+import { iconButton, menu, setCurrent, setNotes } from './menu'
 import { confetti, resultDialog } from './result'
 import { continentsEmoji, continentsText, guessRows } from './rows'
 import './style.css'
@@ -88,8 +88,9 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
   list.setAttribute('role', 'listbox')
   list.tabIndex = -1 // Chrome makes a scrolling list a Tab stop, where the keyboard would be stranded
   const suggestions = el('div', 'suggestions', list)
-  // Keep focus in the box, so the on-screen keyboard stays up between guesses and while the list scrolls.
-  suggestions.addEventListener('pointerdown', (e) => e.preventDefault())
+  // Keep focus in the box, so the on-screen keyboard stays up between guesses. On mousedown, which a tap sends
+  // too: older Safari on iOS does not take this from pointerdown.
+  suggestions.addEventListener('mousedown', (e) => e.preventDefault())
   const searchBox = el('div', 'search', input, suggestions)
   const rows = el('div', '')
   const gamePage = el('main', '', top, left, searchBox, rows)
@@ -142,6 +143,8 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
     return guesses.reduce(guess, newGame(puzzle, today, answer))
   }
   const gameOf = (s: State): GameState => gameFor(s.saved, s.puzzle)
+  const outcome = (g: GameState): string =>
+    !isFinished(g) ? '' : isWon(g) ? `🐦 ${g.guesses.length}/${MAX_GUESSES}` : `🪶 X/${MAX_GUESSES}`
   const others = (s: State, pick: (p: Puzzle) => void): HTMLElement =>
     otherPuzzles(unfinished(PUZZLES.map((p) => gameFor(s.saved, p))), allDone(today), puzzleLabel, pick)
   const result = (game: GameState): Result[] => {
@@ -189,10 +192,10 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
       shares(state, game),
       others(state, pick),
     )
-    // Back to the end screen at its Share button, the next thing to do there.
+    // Focus goes to the end screen's Share button, the next thing to do there, without scrolling the page to it.
     popup.addEventListener('close', () => {
       popup.remove()
-      top.querySelector<HTMLElement>('.share')?.focus()
+      top.querySelector<HTMLElement>('.share')?.focus({ preventScroll: true })
     })
     root.append(popup)
     popup.showModal()
@@ -210,6 +213,8 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
     const guessed = game.guesses.flatMap((id) => data.byId.get(id) ?? [])
 
     setCurrent(puzzleMenu, state.puzzle, PUZZLE_EMOJI[state.puzzle], `Region: ${PUZZLE_NAMES[state.puzzle]}`)
+    // Beside each region, how today's puzzle there ended, as the share text writes it.
+    setNotes(puzzleMenu, Object.fromEntries(PUZZLES.map((p) => [p, outcome(gameFor(state.saved, p))])))
     setCurrent(languageMenu, state.language.code, flag(state.language.code), `Bird names: ${languageName(state.language.code)}`)
     puzzleLine.textContent = `${PUZZLE_NAMES[state.puzzle]} #${today}`
     const names = state.language.names
@@ -249,8 +254,7 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
     const opening = suggestions.hidden && found.length > 0
     suggestions.hidden = found.length === 0
     expand()
-    // On a page scrolled down, the list's top, the row Enter picks, could open above the screen.
-    if (opening) suggestions.scrollIntoView({ block: 'nearest' })
+    if (opening) place()
     const active = list.children[state.active]
     if (active instanceof HTMLElement) keepInView(active)
     if (found.length > 0) input.setAttribute('aria-activedescendant', `option-${state.active}`)
@@ -259,9 +263,9 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
     rows.replaceChildren(...(finished ? [] : [guessRows(guessed, answer, state.puzzle, names)]))
   }
 
-  // Expanded as the stylesheet shows the list: while it has suggestions and the box has focus.
+  // Expanded as the stylesheet shows the list: while it has suggestions and the box is marked focused.
   function expand(): void {
-    input.setAttribute('aria-expanded', String(!suggestions.hidden && searchBox.matches(':focus-within')))
+    input.setAttribute('aria-expanded', String(!suggestions.hidden && searchBox.classList.contains('focused')))
   }
 
   // Scrolls the list only as far as it takes to bring `item` clear of the fade at its ends, 32px as in the stylesheet.
@@ -294,7 +298,10 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
     item.id = `option-${index}`
     item.setAttribute('role', 'option')
     item.setAttribute('aria-selected', String(active))
-    item.addEventListener('click', () => choose(bird))
+    item.addEventListener('click', () => {
+      choose(bird)
+      input.focus()
+    })
     return item
   }
 
@@ -307,8 +314,39 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
       .catch(() => undefined) // the menu keeps the language still shown
   }
   input.addEventListener('input', () => set({ ...state, query: input.value, active: 0 }))
-  input.addEventListener('focus', expand)
-  input.addEventListener('blur', expand)
+  // The list opens under the box, so the picture stays in view while a bird is picked. On a phone the keyboard
+  // takes half the screen: there the page marks itself as searching, which shrinks the picture, and `place` brings
+  // picture, box and list into what is left.
+  const touch = matchMedia('(pointer: coarse)')
+  function place(): void {
+    if (!searchBox.classList.contains('focused')) return
+    const view = window.visualViewport
+    if (touch.matches) scrollTo({ top: scrollY + top.getBoundingClientRect().top - (view?.offsetTop ?? 0) - 8 })
+    // The room under the box, down to the keyboard or the window's edge.
+    const height = view?.height ?? innerHeight
+    const room = height - (input.getBoundingClientRect().bottom - (view?.offsetTop ?? 0)) - 12
+    list.style.maxHeight = `${Math.max(room, 132)}px`
+    if (!touch.matches) suggestions.scrollIntoView({ block: 'nearest' })
+  }
+  window.visualViewport?.addEventListener('resize', place)
+  input.addEventListener('focus', () => {
+    searchBox.classList.add('focused')
+    gamePage.classList.add('searching')
+    expand()
+    // Once more when the keyboard has finished rising, for browsers that do not report it as a resize.
+    place()
+    setTimeout(place, 400)
+  })
+  // The list outlives the blur for a moment: where a tap on a bird takes focus from the box first, the tap
+  // would otherwise land on a list that is already gone.
+  input.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (document.activeElement === input) return
+      searchBox.classList.remove('focused')
+      gamePage.classList.remove('searching')
+      expand()
+    }, 250)
+  })
   input.addEventListener('keydown', (e) => {
     const found = results(state)
     if (e.key === 'ArrowDown' && found.length > 0) {
@@ -347,8 +385,22 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
 
   render()
   if (!state.saved.helpSeen) {
-    dialog.showModal()
-    set({ ...state, saved: { ...state.saved, helpSeen: true } })
+    const welcome = welcomeDialog(
+      PUZZLES.map((p) => ({ value: p, label: `${PUZZLE_EMOJI[p]} ${PUZZLE_NAMES[p]}` })),
+      state.puzzle,
+      Object.keys(data.languages).map((code) => ({ value: code, label: `${flag(code)} ${languageName(code)}` })),
+      state.language.code,
+      (region, code) => {
+        welcome.remove()
+        const picked = region as Puzzle
+        const same = code === state.language.code
+        const saved = { ...state.saved, helpSeen: true, puzzle: picked, ...(same ? { language: code } : {}) }
+        set({ ...state, saved, puzzle: picked, query: '', active: 0 })
+        if (!same) switchLanguage(code)
+      },
+    )
+    root.append(welcome)
+    welcome.showModal()
   }
 }
 

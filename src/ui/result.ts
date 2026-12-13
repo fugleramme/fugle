@@ -42,7 +42,8 @@ export async function confetti(dialog: HTMLDialogElement): Promise<void> {
   const feather = party.shapeFromText({ text: '🪶', scalar: 3 })
   const corner = (x: number, angle: number): (Promise<unknown> | null)[] => [
     fire({ particleCount: 70, angle, spread: 65, startVelocity: 60, origin: { x, y: 0.95 } }),
-    fire({ particleCount: 6, angle, spread: 50, startVelocity: 50, origin: { x, y: 0.95 }, shapes: [feather], scalar: 3 }),
+    // Flat, because tumbling an emoji shape smears the whole canvas in Safari.
+    fire({ particleCount: 6, angle, spread: 50, startVelocity: 50, origin: { x, y: 0.95 }, shapes: [feather], scalar: 3, flat: true }),
   ]
   await Promise.all([...corner(0, 60), ...corner(1, 120)])
   canvas.remove()

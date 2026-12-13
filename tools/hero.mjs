@@ -63,12 +63,12 @@ await page.evaluateOnNewDocument((day) => {
 }, DAY)
 
 await page.goto(ADDRESS, { waitUntil: 'networkidle0' })
-await page.waitForSelector('.help-dialog[open]')
+await page.waitForSelector('.welcome-dialog[open]')
 // Recorded beside OUT and moved into place once done, so a failed run leaves OUT as it was.
 const recorder = await page.screencast({ path: `${OUT}.partial`, format: 'gif', fps: 15, loop: Infinity })
 
 await pause(2500)
-await page.click('.help-dialog .close')
+await page.click('.welcome-dialog .share')
 await pause(1200)
 for (const bird of guesses) {
   // The start of its name, a letter at a time, until the bird heads the suggestions.
