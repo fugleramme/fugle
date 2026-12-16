@@ -60,3 +60,5 @@ anthochaera-chrysoptera
 sitta-carolinensis
 cuculus-canorus
 circus-cyaneus
+calypte-anna
+passer-domesticus

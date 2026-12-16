@@ -60,3 +60,5 @@ lophophanes-cristatus
 mareca-penelope
 tringa-totanus
 melanitta-fusca
+carduelis-carduelis
+recurvirostra-avosetta

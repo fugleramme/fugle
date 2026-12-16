@@ -60,3 +60,5 @@ malurus-lamberti
 cacomantis-flabelliformis
 anthornis-melanura
 gallirallus-philippensis
+acanthorhynchus-tenuirostris
+anas-platyrhynchos

@@ -60,3 +60,5 @@ passerina-cyanea
 chaetura-pelagica
 sialia-sialis
 aphelocoma-californica
+anhinga-anhinga
+cyanocitta-cristata
