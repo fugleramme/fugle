@@ -176,17 +176,58 @@ button {
   background: var(--paper);
 }
 
+/* Sized by the screen's width where five facts would not fit beside the picture otherwise. */
+.clues {
+  display: none;
+  font-size: min(1rem, 3.9vw);
+}
+
+.clues table {
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.clues td {
+  padding: 0.125em 0 0.125em 0.3em;
+}
+
+.clues td:first-child {
+  padding-left: 0;
+  text-align: right;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clues span {
+  font-size: 0.8em;
+}
+
+.clues td:first-child span {
+  font-size: 1em;
+}
+
 /* On a phone the keyboard leaves half the screen: while a bird is searched for, the picture gives up room to
-   the list and the guesses-left line steps aside. */
+   the list, the guesses-left line steps aside, and the guesses stand in short beside the picture, since the
+   list covers the rows. */
 @media (pointer: coarse) {
   main .stage {
     width: 100%;
-    margin: 0 auto;
     transition: width 0.2s ease;
   }
 
+  main.searching .top {
+    display: flex;
+    gap: 8px;
+  }
+
   main.searching .stage {
+    flex: none;
     width: 46%;
+  }
+
+  main.searching .clues {
+    display: block;
+    overflow: hidden;
   }
 
   main.searching .left {
@@ -778,7 +819,8 @@ button {
 }
 
 .cell.yes .symbol,
-.legend .yes {
+.legend .yes,
+.clues .yes {
   color: var(--yes);
 }
 
@@ -789,12 +831,14 @@ button {
 }
 
 .cell.half .symbol,
-.legend .half {
+.legend .half,
+.clues .half {
   color: #8a6d00;
 }
 
 .cell.no .symbol,
-.legend .no {
+.legend .no,
+.clues .no {
   color: var(--no);
 }
 

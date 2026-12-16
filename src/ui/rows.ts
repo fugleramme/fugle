@@ -88,6 +88,32 @@ function guessRow(bird: Bird, answer: Bird, puzzle: Puzzle, names: Readonly<Reco
   return el('div', 'row', name, el('div', 'cells', ...cells))
 }
 
+/**
+ * The guesses in short, newest first: a line each of the guess's weight and emoji with the result's marks, without
+ * the names and the words. It stands beside the picture while a bird is searched for on a phone, where the list
+ * covers the rows.
+ */
+export function clueRows(guesses: readonly Bird[], answer: Bird, puzzle: Puzzle): HTMLElement {
+  return el('table', '', ...[...guesses].reverse().map((bird) => clueRow(bird, answer, puzzle)))
+}
+
+function clueRow(bird: Bird, answer: Bird, puzzle: Puzzle): HTMLElement {
+  const f = compare(bird, answer, puzzle)
+  return el(
+    'tr',
+    '',
+    clue(weightText(bird.mass), WEIGHT[f.weight]),
+    clue(bird.groupEmoji, GROUP[f.group]),
+    clue(bird.habitatEmoji, TRAIT[f.habitat]),
+    clue(bird.foodEmoji, TRAIT[f.food]),
+    ...(f.continents ? [clue(continentsEmoji(bird.continents), CONTINENTS[f.continents])] : []),
+  )
+}
+
+function clue(value: string, mark: Mark): HTMLElement {
+  return el('td', '', value, el('span', mark.tone, mark.symbol))
+}
+
 /** One fact of a guess: the result's mark, the value's `emoji`, and the value in words. */
 function cell(value: string, mark: Mark, emoji: string): HTMLElement {
   const symbol = el('span', 'symbol', mark.symbol)

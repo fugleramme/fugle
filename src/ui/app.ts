@@ -17,7 +17,7 @@ import { picture, reveal } from './reveal'
 import { helpDialog, welcomeDialog } from './help'
 import { iconButton, menu, setCurrent, setNotes } from './menu'
 import { confetti, resultDialog } from './result'
-import { continentsEmoji, continentsText, guessRows } from './rows'
+import { clueRows, continentsEmoji, continentsText, guessRows } from './rows'
 import './style.css'
 
 type Data = {
@@ -73,8 +73,11 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
   help.textContent = '❓'
   help.setAttribute('aria-label', 'How to play')
   const puzzleLine = el('p', 'puzzle-line')
-  const top = el('div', '')
+  const top = el('div', 'top')
   top.style.setProperty('--paper', data.puzzles.paper)
+  // The rows below say the same in full, to a screen reader too.
+  const clues = el('div', 'clues')
+  clues.setAttribute('aria-hidden', 'true')
   const left = el('p', 'left')
   left.setAttribute('aria-live', 'polite')
   const input = document.createElement('input')
@@ -223,23 +226,26 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
       shown = key
       frame = finished ? null : picture(plate, src, data.puzzles.tile)
       top.replaceChildren(
-        frame
-          ? el('div', 'stage', frame)
-          : endScreen(
-              answer,
-              names[answer.id] ?? answer.en,
-              state.language.code,
-              plate,
-              src,
-              data.puzzles.tile,
-              shares(state, game),
-              stats(state.saved),
-              others(state, switchPuzzle),
-              guessRows(guessed, answer, state.puzzle, names),
-            ),
+        ...(frame
+          ? [el('div', 'stage', frame), clues]
+          : [
+              endScreen(
+                answer,
+                names[answer.id] ?? answer.en,
+                state.language.code,
+                plate,
+                src,
+                data.puzzles.tile,
+                shares(state, game),
+                stats(state.saved),
+                others(state, switchPuzzle),
+                guessRows(guessed, answer, state.puzzle, names),
+              ),
+            ]),
       )
     }
     if (frame) reveal(frame, game.guesses.length + 1)
+    clues.replaceChildren(clueRows(guessed, answer, state.puzzle))
 
     const remaining = MAX_GUESSES - game.guesses.length
     const leftText = remaining === 1 ? '1 guess left' : `${remaining} guesses left`
@@ -315,8 +321,8 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
   }
   input.addEventListener('input', () => set({ ...state, query: input.value, active: 0 }))
   // The list opens under the box, so the picture stays in view while a bird is picked. On a phone the keyboard
-  // takes half the screen: there the page marks itself as searching, which shrinks the picture, and `place` brings
-  // picture, box and list into what is left.
+  // takes half the screen: there the page marks itself as searching, which shrinks the picture and stands the
+  // guesses in short beside it, and `place` brings picture, box and list into what is left.
   const touch = matchMedia('(pointer: coarse)')
   function place(): void {
     if (!searchBox.classList.contains('focused')) return
