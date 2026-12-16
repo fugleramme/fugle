@@ -334,7 +334,18 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
     list.style.maxHeight = `${Math.max(room, 132)}px`
     if (!touch.matches) suggestions.scrollIntoView({ block: 'nearest' })
   }
-  window.visualViewport?.addEventListener('resize', place)
+  // A phone can lower its keyboard and leave focus in the box, as the iPhone's hide key does. The box gives focus
+  // up then, so the page returns as it does after a tap outside. The keyboard is up while the visual viewport is
+  // well short of the window, at any zoom.
+  let keyboardUp = false
+  window.visualViewport?.addEventListener('resize', () => {
+    const view = window.visualViewport
+    const up = view !== null && innerHeight - view.height * view.scale > 100
+    const lowered = keyboardUp && !up
+    keyboardUp = up
+    if (lowered) input.blur()
+    else place()
+  })
   input.addEventListener('focus', () => {
     searchBox.classList.add('focused')
     gamePage.classList.add('searching')
