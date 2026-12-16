@@ -341,11 +341,11 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
   }
   // A phone can lower its keyboard and leave focus in the box, as the iPhone's hide key does. The box gives focus
   // up then, so the page returns as it does after a tap outside. The keyboard is up while the visual viewport is
-  // well short of the window, at any zoom.
+  // well short of the window. Zoomed in, browsers differ on what the window's height is, so nothing is read then.
   let keyboardUp = false
   window.visualViewport?.addEventListener('resize', () => {
     const view = window.visualViewport
-    const up = view !== null && innerHeight - view.height * view.scale > 100
+    const up = view?.scale === 1 ? innerHeight - view.height > 100 : keyboardUp
     const lowered = keyboardUp && !up
     keyboardUp = up
     if (lowered) input.blur()
