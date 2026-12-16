@@ -179,7 +179,7 @@ button {
 /* Sized by the screen's width where five facts would not fit beside the picture otherwise. */
 .clues {
   display: none;
-  font-size: min(1rem, 3.9vw);
+  font-size: min(1rem, 3.6vw);
 }
 
 .clues table {
@@ -188,11 +188,14 @@ button {
 }
 
 .clues td {
-  padding: 0.125em 0 0.125em 0.3em;
+  padding: 0.125em 0;
+}
+
+.clues td + td {
+  padding-left: 0.3em;
 }
 
 .clues td:first-child {
-  padding-left: 0;
   text-align: right;
   font-size: 0.8em;
   font-variant-numeric: tabular-nums;
@@ -212,12 +215,8 @@ button {
 @media (pointer: coarse) {
   main .stage {
     width: 100%;
+    margin: 0 auto;
     transition: width 0.2s ease;
-  }
-
-  main.searching .top {
-    display: flex;
-    gap: 8px;
   }
 
   main.searching .stage {
@@ -225,9 +224,35 @@ button {
     width: 46%;
   }
 
-  main.searching .clues {
+  /* Once there are guesses the picture keeps to the left edge, also while it grows back, and they take the
+     room beside it. */
+  main .top:has(.clues tr) .stage {
+    margin: 0;
+  }
+
+  main.searching .top:has(.clues tr) {
+    display: flex;
+    gap: 8px;
+  }
+
+  main.searching .top:has(.clues tr) .clues {
     display: block;
+    flex: 1;
     overflow: hidden;
+  }
+
+  /* From the picture to the page's edge: the weights keep to their own width, and the spare goes evenly before
+     each fact, the last of which ends at the edge. */
+  .top .clues table {
+    width: 100%;
+  }
+
+  .top .clues td {
+    text-align: right;
+  }
+
+  .top .clues td:first-child {
+    width: 0;
   }
 
   main.searching .left {
@@ -243,6 +268,34 @@ button {
     content: '';
     display: block;
     height: 100vh;
+  }
+}
+
+/* With a mouse the picture keeps its size, and the guesses in short stand beside the open list instead, as a
+   second box of the same make, where the window has the margin for five facts. */
+@media (pointer: fine) and (min-width: 1080px) {
+  .search.focused .suggestions:not([hidden]) + .clues:has(tr) {
+    display: block;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: calc(100% + 8px);
+    padding: 8px 14px;
+    background: #fff;
+    border: 1px solid #888;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+  }
+
+  .search .clues td {
+    padding-block: 0.2em;
+  }
+
+  .search .clues td + td {
+    padding-left: 0.75em;
+  }
+
+  .search .clues span {
+    margin-left: 0.15em;
   }
 }
 

@@ -75,9 +75,11 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
   const puzzleLine = el('p', 'puzzle-line')
   const top = el('div', 'top')
   top.style.setProperty('--paper', data.puzzles.paper)
-  // The rows below say the same in full, to a screen reader too.
-  const clues = el('div', 'clues')
-  clues.setAttribute('aria-hidden', 'true')
+  // The guesses in short, for where the list covers the rows: beside the picture on a phone, beside the list
+  // with a mouse in a wide window. The rows say the same in full, to a screen reader too.
+  const clues = [el('div', 'clues'), el('div', 'clues')] as const
+  const [pictureClues, listClues] = clues
+  for (const c of clues) c.setAttribute('aria-hidden', 'true')
   const left = el('p', 'left')
   left.setAttribute('aria-live', 'polite')
   const input = document.createElement('input')
@@ -94,7 +96,7 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
   // Keep focus in the box, so the on-screen keyboard stays up between guesses. On mousedown, which a tap sends
   // too: older Safari on iOS does not take this from pointerdown.
   suggestions.addEventListener('mousedown', (e) => e.preventDefault())
-  const searchBox = el('div', 'search', input, suggestions)
+  const searchBox = el('div', 'search', input, suggestions, listClues)
   const rows = el('div', '')
   const gamePage = el('main', '', top, left, searchBox, rows)
   const dialog = helpDialog()
@@ -227,7 +229,7 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
       frame = finished ? null : picture(plate, src, data.puzzles.tile)
       top.replaceChildren(
         ...(frame
-          ? [el('div', 'stage', frame), clues]
+          ? [el('div', 'stage', frame), pictureClues]
           : [
               endScreen(
                 answer,
@@ -245,7 +247,7 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
       )
     }
     if (frame) reveal(frame, game.guesses.length + 1)
-    clues.replaceChildren(clueRows(guessed, answer, state.puzzle))
+    for (const c of clues) c.replaceChildren(clueRows(guessed, answer, state.puzzle))
 
     const remaining = MAX_GUESSES - game.guesses.length
     const leftText = remaining === 1 ? '1 guess left' : `${remaining} guesses left`
@@ -332,7 +334,10 @@ function mount(root: HTMLElement, data: Data, language: Language): void {
     const height = view?.height ?? innerHeight
     const room = height - (input.getBoundingClientRect().bottom - (view?.offsetTop ?? 0)) - 12
     list.style.maxHeight = `${Math.max(room, 132)}px`
-    if (!touch.matches) suggestions.scrollIntoView({ block: 'nearest' })
+    if (touch.matches) return
+    suggestions.scrollIntoView({ block: 'nearest' })
+    // Beside the list and, in a low window, taller than it. Nothing to scroll to while it is not shown.
+    listClues.scrollIntoView({ block: 'nearest' })
   }
   // A phone can lower its keyboard and leave focus in the box, as the iPhone's hide key does. The box gives focus
   // up then, so the page returns as it does after a tap outside. The keyboard is up while the visual viewport is

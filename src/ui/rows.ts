@@ -90,8 +90,7 @@ function guessRow(bird: Bird, answer: Bird, puzzle: Puzzle, names: Readonly<Reco
 
 /**
  * The guesses in short, newest first: a line each of the guess's weight and emoji with the result's marks, without
- * the names and the words. It stands beside the picture while a bird is searched for on a phone, where the list
- * covers the rows.
+ * the names and the words. It stands in for the rows while the list covers them.
  */
 export function clueRows(guesses: readonly Bird[], answer: Bird, puzzle: Puzzle): HTMLElement {
   return el('table', '', ...[...guesses].reverse().map((bird) => clueRow(bird, answer, puzzle)))
