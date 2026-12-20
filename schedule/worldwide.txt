@@ -62,3 +62,7 @@ cuculus-canorus
 circus-cyaneus
 calypte-anna
 passer-domesticus
+sayornis-nigricans
+larus-smithsonianus
+mimus-polyglottos
+egretta-thula

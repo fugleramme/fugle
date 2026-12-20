@@ -62,3 +62,7 @@ sialia-sialis
 aphelocoma-californica
 anhinga-anhinga
 cyanocitta-cristata
+buteo-jamaicensis
+passerculus-sandwichensis
+setophaga-pensylvanica
+branta-canadensis

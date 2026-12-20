@@ -62,3 +62,7 @@ tringa-totanus
 melanitta-fusca
 carduelis-carduelis
 recurvirostra-avosetta
+tringa-glareola
+tachybaptus-ruficollis
+curruca-curruca
+fringilla-coelebs

@@ -62,3 +62,7 @@ anthornis-melanura
 gallirallus-philippensis
 acanthorhynchus-tenuirostris
 anas-platyrhynchos
+trichoglossus-chlorolepidotus
+rhipidura-rufifrons
+entomyzon-cyanotis
+gerygone-olivacea
