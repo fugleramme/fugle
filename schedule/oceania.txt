@@ -66,3 +66,4 @@ trichoglossus-chlorolepidotus
 rhipidura-rufifrons
 entomyzon-cyanotis
 gerygone-olivacea
+merops-ornatus
