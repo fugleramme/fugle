@@ -67,3 +67,4 @@ tachybaptus-ruficollis
 curruca-curruca
 fringilla-coelebs
 phoenicurus-ochruros
+calidris-alba

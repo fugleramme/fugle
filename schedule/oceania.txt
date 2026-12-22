@@ -67,3 +67,4 @@ rhipidura-rufifrons
 entomyzon-cyanotis
 gerygone-olivacea
 merops-ornatus
+eopsaltria-australis
