@@ -68,3 +68,4 @@ setophaga-pensylvanica
 branta-canadensis
 melozone-crissalis
 falco-sparverius
+catharus-guttatus

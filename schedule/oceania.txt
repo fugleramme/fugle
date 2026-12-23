@@ -68,3 +68,4 @@ entomyzon-cyanotis
 gerygone-olivacea
 merops-ornatus
 eopsaltria-australis
+emberiza-citrinella
