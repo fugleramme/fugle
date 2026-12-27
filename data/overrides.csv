@@ -2,6 +2,7 @@ key,sci,en,mass,order,family,habitat,niche,continents,regions
 ardea-plumifera,,,,Pelecaniformes,Ardeidae,Wetland,Aquatic predator,,
 astur-atricapillus,,,,Accipitriformes,Accipitridae,Forest,Vertivore,,
 bubo-bubo,,,,,,,,europe asia,europe
+centropus-burchellii,,,,Cuculiformes,Cuculidae,Wetland,Invertivore,africa,
 corcorax-melanorhamphos,,,,,,,,oceania,oceania
 larus-smithsonianus,,,,Charadriiformes,Laridae,Coastal,Aquatic predator,,
 macropygia-phasianella,,,,,,Forest,,,
@@ -11,5 +12,6 @@ phylloscopus-sibilatrix,,,,,,,,europe africa,europe
 pinguinus-impennis,Pinguinus impennis,Great Auk,,Charadriiformes,Alcidae,Marine,Aquatic predator,europe north-america,europe north-america
 sericornis-maculatus,,,,Passeriformes,Acanthizidae,Shrubland,Invertivore,,
 setophaga-aestiva,,,,Passeriformes,Parulidae,Shrubland,Invertivore,,
+troglodytes-musculus,,,,Passeriformes,Troglodytidae,Shrubland,Invertivore,,
 tyto-furcata,,,,Strigiformes,Tytonidae,Human Modified,Vertivore,,
 tyto-javanica,,,,Strigiformes,Tytonidae,Human Modified,Vertivore,,
