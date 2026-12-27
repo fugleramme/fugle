@@ -69,3 +69,7 @@ branta-canadensis
 melozone-crissalis
 falco-sparverius
 catharus-guttatus
+falco-columbarius
+actitis-macularius
+eudocimus-albus
+aythya-affinis

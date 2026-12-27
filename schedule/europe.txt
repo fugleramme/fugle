@@ -69,3 +69,7 @@ fringilla-coelebs
 phoenicurus-ochruros
 calidris-alba
 plegadis-falcinellus
+larus-canus
+corvus-frugilegus
+phylloscopus-trochilus
+circaetus-gallicus

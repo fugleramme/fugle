@@ -69,3 +69,7 @@ egretta-thula
 pardalotus-striatus
 phoenicurus-ochruros
 prunella-modularis
+circaetus-gallicus
+spizella-pusilla
+tringa-glareola
+accipiter-nisus

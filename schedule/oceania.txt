@@ -69,3 +69,7 @@ gerygone-olivacea
 merops-ornatus
 eopsaltria-australis
 emberiza-citrinella
+platycercus-elegans
+menura-novaehollandiae
+chroicocephalus-novaehollandiae
+leucosarcia-melanoleuca
