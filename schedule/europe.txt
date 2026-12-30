@@ -73,3 +73,6 @@ larus-canus
 corvus-frugilegus
 phylloscopus-trochilus
 circaetus-gallicus
+podiceps-cristatus
+grus-grus
+sturnus-vulgaris

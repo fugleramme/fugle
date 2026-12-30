@@ -73,3 +73,6 @@ circaetus-gallicus
 spizella-pusilla
 tringa-glareola
 accipiter-nisus
+climacteris-picumnus
+corvus-brachyrhynchos
+vireo-griseus

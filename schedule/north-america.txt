@@ -73,3 +73,6 @@ falco-columbarius
 actitis-macularius
 eudocimus-albus
 aythya-affinis
+thryothorus-ludovicianus
+spinus-tristis
+sialia-mexicana

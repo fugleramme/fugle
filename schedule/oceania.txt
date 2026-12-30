@@ -73,3 +73,6 @@ platycercus-elegans
 menura-novaehollandiae
 chroicocephalus-novaehollandiae
 leucosarcia-melanoleuca
+artamus-cyanopterus
+acanthiza-nana
+acanthiza-reguloides
