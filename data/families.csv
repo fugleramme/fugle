@@ -36,6 +36,7 @@ Corvidae,"Crows, Jays"
 Cuculidae,Cuckoos
 Dicaeidae,Flowerpeckers
 Dicruridae,Drongos
+Diomedeidae,Albatrosses
 Emberizidae,Buntings
 Estrildidae,"Waxbills, Munias & Allies"
 Falconidae,"Caracaras, Falcons"
@@ -50,12 +51,14 @@ Hirundinidae,"Swallows, Martins"
 Hydrobatidae,Northern Storm Petrels
 Icteridae,"Oropendolas, New World Orioles, Blackbirds"
 Icteriidae,Yellow-breasted Chat
+Indicatoridae,Honeyguides
 Jacanidae,Jacanas
 Laniidae,Shrikes
 Laridae,"Gulls, Terns, Skimmers"
-Leiotrichidae,Laughingthrushes & Allies
+Leiothrichidae,Laughingthrushes & Allies
 Locustellidae,Grassbirds & Allies
 Lybiidae,African Barbets
+Macrosphenidae,"Crombecs, African Warblers"
 Malaconotidae,Bushshrikes
 Maluridae,Australasian Wrens
 Megapodiidae,Megapodes
@@ -115,6 +118,7 @@ Rostratulidae,Painted-snipes
 Scolopacidae,"Sandpipers, Snipes"
 Scotocercidae,Bush Warblers & Allies
 Sittidae,Nuthatches
+Spheniscidae,Penguins
 Stercorariidae,Skuas
 Strigidae,Owls
 Sturnidae,"Starlings, Rhabdornises"
